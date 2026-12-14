@@ -1,0 +1,7 @@
+{
+  "name": "rongshu-gamestore-1.0.10-95M.apk",
+  "manifestUrl": "https://weavefox-cros-assets.oss-cn-beijing.aliyuncs.com/weavefox/oss-service/apps/xr1bi9q0hwnu/16207471-85b9-4181-a0e1-deecfab2376f.json",
+  "sha256": "09a7df57858ea65bd71e7ca9be135643052d24b9b45162f8e8943ed3a5d6e9da",
+  "size": 96581557,
+  "note": "跨库切片测试：90MB 片在 2 号库、2.1MB 片在 3 号库；下载后可直接安装"
+}

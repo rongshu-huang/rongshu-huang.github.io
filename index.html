@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#f6f7f9" />
+    <title>榕树游戏库</title>
+    <meta name="description" content="榕树游戏库 —— 玩家投稿、管理员审核的软件分享站" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8C%B3%3C/text%3E%3C/svg%3E"
+    />
+    <script>
+      /**
+       * 发布平台（*.app.workbuddy.host 分享链接）要求每个请求都带 sharecode：
+       * 只带首页链接时网关会种一个 SameSite=None 的 cookie，但部分安卓 WebView
+       * 会拒收这个 cookie，于是页面能开、/api/* 却全部 403「链接不完整」。
+       * 这里给站内请求显式补上分享码，不依赖 cookie。本地开发没有 sharecode 时整段不生效。
+       */
+      (function () {
+        var sc = '';
+        /* 1.0.66：优先问壳要。
+           这里原来只认 location.search 和 sessionStorage，两处都拿不到就直接
+           `return`，整段补丁作废 —— 于是所有 /api/* 裸奔、网关回 403，
+           界面上表现为「没连上服务器」。而壳自己就是拿带 sharecode 的地址加载页面的，
+           这个值最可靠：路由怎么改、存储怎么被清，它都不会丢。 */
+        try {
+          var nb = window.RongshuNative;
+          if (nb && typeof nb.sharecode === 'function') {
+            var s0 = String(nb.sharecode() || '');
+            if (s0) sc = s0;
+          }
+        } catch (e) { /* 老壳没有这个方法 */ }
+        try {
+          if (!sc) {
+            var m = location.search.match(/[?&]sharecode=([^&#]+)/);
+            sc = m ? decodeURIComponent(m[1]) : (sessionStorage.getItem('rongshu:sharecode') || '');
+          }
+          if (sc) sessionStorage.setItem('rongshu:sharecode', sc);
+        } catch (e) { /* 隐私模式忽略 */ }
+        if (!sc) return;
+        window.__RS_SHARECODE__ = sc;
+
+        function withShare(u) {
+          if (typeof u !== 'string' || u.charAt(0) !== '/' || u.charAt(1) === '/') return u;
+          // Appwrite / OSS 代理会把 query 原样转给上游，别塞参数进去
+          if (/^\/(aw|oss)(\/|\?|$)/.test(u)) return u;
+          if (/[?&]sharecode=/.test(u)) return u;
+          var hash = u.indexOf('#');
+          var path = hash >= 0 ? u.slice(0, hash) : u;
+          var frag = hash >= 0 ? u.slice(hash) : '';
+          return path + (path.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(sc) + frag;
+        }
+        window.__RS_WITH_SHARE__ = withShare;
+
+        // 1) 所有 fetch 接口（园子、公告、额度…）
+        var nativeFetch = window.fetch;
+        window.fetch = function (input, init) {
+          try {
+            var u = typeof input === 'string' ? input : (input && typeof input.url === 'string' ? input.url : '');
+            if (u) {
+              var next = withShare(u);
+              if (next !== u) {
+                if (typeof input === 'string') input = next;
+                else if (typeof Request !== 'undefined' && input instanceof Request) input = new Request(next, input);
+              }
+            }
+          } catch (e) { /* 保持原样 */ }
+          return nativeFetch.call(this, input, init);
+        };
+
+        // 2) 图片资源（场景图、树图、道具、皮肤缩略图）
+        try {
+          var setAttr = Element.prototype.setAttribute;
+          Element.prototype.setAttribute = function (name, value) {
+            if (this.tagName === 'IMG' && String(name).toLowerCase() === 'src') value = withShare(value);
+            return setAttr.call(this, name, value);
+          };
+          var desc = Object.getOwnPropertyDescriptor(HTMLImageElement.prototype, 'src');
+          if (desc && desc.get && desc.set) {
+            Object.defineProperty(HTMLImageElement.prototype, 'src', {
+              configurable: true, enumerable: desc.enumerable,
+              get: function () { return desc.get.call(this); },
+              set: function (v) { desc.set.call(this, withShare(v)); },
+            });
+          }
+        } catch (e) { /* 老 WebView 不支持就只靠 fetch 那层 */ }
+      })();
+    </script>
+    <script>
+      /**
+       * 园子首屏图预载：这几张是进「榕树园」第一眼就要用的，把下载提前到首页空闲时段。
+       * 只在网络还行时预取，省流量模式 / 2G 跳过，免得抢首页带宽。
+       */
+      (function () {
+        function go() {
+          try {
+            var net = navigator.connection || {};
+            if (net.saveData || /^(slow-)?2g$/.test(String(net.effectiveType || ''))) return;
+            ['/skins/scene/jade/scene.webp', '/skins/banyan/tree-0.webp',
+             '/skins/props/pot.webp'].forEach(function (u) {
+              var src = window.__RS_WITH_SHARE__ ? window.__RS_WITH_SHARE__(u) : u;
+              var im = new Image();
+              im.decoding = 'async';
+              im.src = src;
+            });
+          } catch (e) { /* 忽略 */ }
+        }
+        function later() {
+          if (window.requestIdleCallback) window.requestIdleCallback(go, { timeout: 3000 });
+          else setTimeout(go, 2000);
+        }
+        if (document.readyState === 'complete') later();
+        else window.addEventListener('load', later, { once: true });
+      })();
+    </script>
+    <script>
+      /**
+       * 启动骨架：放在 HTML 里、不等 JS 下载完就能画出来。
+       * 以前 React 整包没下完时是一片白屏（弱网下几秒），现在至少看到树和顶栏的形，
+       * React 一挂载就会被自己覆盖掉，不会闪。
+       */
+      (function () {
+        var s = document.createElement('style');
+        s.textContent = '#boot{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:#eef5ee;z-index:5}'
+          + '#boot .b-tree{width:74px;height:74px;border-radius:22px;background:radial-gradient(circle at 50% 32%,#7ed6a5 0 42%,#3fae79 42% 58%,#8a6a45 58% 100%);opacity:.9}'
+          + '#boot .b-name{font:700 17px/1 -apple-system,"PingFang SC","Noto Sans SC",sans-serif;color:#2f6b4f;letter-spacing:.5px}'
+          + '#boot .b-bar{width:120px;height:3px;border-radius:3px;background:#d6e8de;overflow:hidden}'
+          + '#boot .b-bar i{display:block;width:40%;height:100%;border-radius:3px;background:#00b578;animation:bbslide 1.05s ease-in-out infinite}'
+          + '@keyframes bbslide{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}'
+          + '#boot.b-gone{display:none}';
+        document.head.appendChild(s);
+        var d = document.createElement('div');
+        d.id = 'boot';
+        d.innerHTML = '<div class="b-tree"></div><div class="b-name">榕树游戏库</div><div class="b-bar"><i></i></div>';
+        document.addEventListener('DOMContentLoaded', function () {
+          if (!document.body.contains(d)) document.body.insertBefore(d, document.body.firstChild);
+          // React 挂载后首帧即移除；兜底 6 秒（万一脚本挂了也别一直卡骨架）
+          var rm = function () { d && d.classList.add('b-gone'); };
+          var mo = new MutationObserver(function () {
+            if (document.querySelector('#root') && document.querySelector('#root').children.length) { mo.disconnect(); rm(); }
+          });
+          mo.observe(document.getElementById('root') || document.body, { childList: true, subtree: false });
+          setTimeout(rm, 6000);
+        });
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-B7V8Lj3B.js"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-react-Dsc6Baij.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-misc-BFuDA9U6.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-ui-y3fQoS2D.js">
+    <link rel="modulepreload" crossorigin href="/assets/vendor-appwrite-Bqjcz9bJ.js">
+    <link rel="stylesheet" crossorigin href="/assets/index-CTNP7vkc.css">
+  </head>
+  <body>
+    <div id="root"></div>
+    <!-- 榕树园音效：纯 Web Audio 合成，零素材文件，必须早于 React 入口加载 -->
+    <script src="/sfx.js"></script>
+  </body>
+</html>

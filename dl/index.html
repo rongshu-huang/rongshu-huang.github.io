@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#00b578" />
+<title>下载榕树游戏库 App</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    background:linear-gradient(180deg,#e9f8f1 0%,#f6f7f9 42%,#f6f7f9 100%);
+    color:#111827;min-height:100vh;display:flex;justify-content:center;
+  }
+  .wrap{width:100%;max-width:520px;padding:28px 20px 40px}
+  .brand{display:flex;align-items:center;gap:12px}
+  .brand img{width:58px;height:58px;border-radius:16px;box-shadow:0 8px 20px rgba(0,181,120,.28)}
+  .brand h1{font-size:19px;margin:0;letter-spacing:-.2px}
+  .brand p{margin:3px 0 0;font-size:12px;color:#6b7280}
+  .card{margin-top:22px;background:#fff;border-radius:20px;padding:22px;box-shadow:0 10px 30px rgba(17,24,39,.06)}
+  .meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+  .tag{font-size:11px;padding:4px 9px;border-radius:999px;background:#edf9f3;color:#00855a;font-weight:600}
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:52px;
+    background:linear-gradient(135deg,#00b578,#00a06b);color:#fff;border-radius:14px;text-decoration:none;
+    font-size:16px;font-weight:700;letter-spacing:.4px;box-shadow:0 10px 22px rgba(0,181,120,.32);
+    transition:transform .12s ease,box-shadow .12s ease;
+  }
+  .btn:active{transform:scale(.985);box-shadow:0 6px 14px rgba(0,181,120,.26)}
+  .sub{margin:10px 0 0;text-align:center;font-size:11.5px;color:#9ca3af}
+  .qrbox{margin-top:22px;display:flex;flex-direction:column;align-items:center;gap:8px;
+         border-top:1px dashed #e5e7eb;padding-top:20px}
+  .qrbox img{width:150px;height:150px;border-radius:12px;background:#fff}
+  .qrbox span{font-size:12px;color:#6b7280}
+  h2{font-size:14px;margin:26px 0 10px;color:#374151}
+  ol{margin:0;padding-left:20px;color:#4b5563;font-size:13.5px;line-height:2}
+  ol b{color:#00855a}
+  .note{margin-top:22px;font-size:11.5px;color:#9ca3af;line-height:1.9;text-align:center}
+  .web{display:block;margin-top:14px;text-align:center;font-size:12.5px;color:#00855a;text-decoration:none}
+  .changelog{margin-top:24px;background:#fff;border-radius:18px;padding:18px 20px;box-shadow:0 10px 30px rgba(17,24,39,.05)}
+  .changelog h3{font-size:13.5px;margin:0 0 10px;color:#111827}
+  .changelog ul{margin:0;padding-left:18px;color:#4b5563;font-size:12.5px;line-height:1.95}
+  .changelog li::marker{color:#00b578}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand">
+    <img src="icon.png" alt="榕树游戏库" />
+    <div>
+      <h1>榕树游戏库</h1>
+      <p>安卓安装包 · 装好即用，数据与网页版同一份</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="meta">
+      <span class="tag">v1.0.10</span>
+      <span class="tag">2.3 MB</span>
+      <span class="tag">Android 6.0+</span>
+      <span class="tag">已签名</span>
+    </div>
+
+    <a class="btn" href="rongshu-gamestore.apk" download>⬇ 直接下载 APK</a>
+    <p class="sub">点一下开始下载，下载完点开安装包即可</p>
+
+    <div class="qrbox">
+      <img src="qr.png" alt="扫码下载二维码" />
+      <span>手机扫码，直接下到手机上</span>
+    </div>
+  </div>
+
+  <div class="changelog">
+    <h3>这一版改了什么</h3>
+    <ul>
+      <li><b>打开更快</b>：页面按需加载，首屏只需原来约 1/3 的流量，弱网下不再白屏干等</li>
+      <li><b>切页更快</b>：「我的」「榕树园」各自单独加载，常用页在空闲时预先取好</li>
+      <li>启动时先画骨架（树 + 进度条），不再是一片白屏</li>
+      <li>榕树园动图改成首帧就绪后再播，省流量模式下只放静帧，老机型不再发烫</li>
+      <li>注册页重排：手机号 / 邮箱二选一；人机验证收成一行，点开才弹拼图</li>
+      <li>短信验证码接通（同一号码 24 小时最多 3 条），邮箱验证码走云函数发信</li>
+    </ul>
+  </div>
+
+  <h2>安装步骤</h2>
+  <ol>
+    <li>点上面的按钮下载，通知栏进度走完点「打开」</li>
+    <li>系统提示<b>「未知来源」</b>时，点<b>设置 → 允许来自此来源</b></li>
+    <li>装好后桌面出现「榕树游戏库」图标，打开就是</li>
+  </ol>
+
+  <p class="note">
+    这是网页版的安卓外壳：界面、软件列表、账号登录全部和网页一致，
+    读的仍是平台 <b>work</b> 数据库，登录过的账号直接有效。<br />
+    站内点「下载」装游戏时，安装包会交给手机浏览器 / 系统下载器完成（大包分片合并需要浏览器内核）。
+  </p>
+  <a class="web" href="../">← 先在网页版里逛逛</a>
+</div>
+<script>
+  /*
+   * 平台网关要求带 sharecode，否则直接 403（下下来是一张错误页，装的时候报「解析包出错」）。
+   * 这里把打开本页时的分享码继承到下载链接上，扫码/转发进来的人也能正常下。
+   */
+  (function () {
+    try {
+      var sc = new URLSearchParams(location.search).get('sharecode');
+      if (!sc) return;
+      var btn = document.querySelector('a.btn');
+      if (btn) btn.href = 'rongshu-gamestore.apk?sharecode=' + encodeURIComponent(sc);
+      var back = document.querySelector('a.web');
+      if (back) back.href = '../?sharecode=' + encodeURIComponent(sc);
+    } catch (e) { /* 老浏览器不支持 URLSearchParams 就按原链接走 */ }
+  })();
+
+  /*
+   * 1.0.13：在 App 壳里点「直接下载 APK」时，别再交给系统浏览器 / 系统下载器
+   * （实测：下载器会被平台网关当成非浏览器请求，下下来是错误页，装不上；而且下完
+   *  只在浏览器里显示「打开」，用户以为点了更新却没装上）。
+   * 这里改成让 App 自己下：进度条 + 下完直接弹系统安装器。
+   */
+  (function () {
+    var UA = navigator.userAgent || '';
+    var native = window.RongshuNative;
+    var inShell = /RongshuApp\//i.test(UA);
+    var hasNative = inShell && native && typeof native.downloadUrl === 'function';
+    if (!inShell) return;
+
+    var btn = document.querySelector('a.btn');
+    if (!btn) return;
+    var sub = document.querySelector('.sub');
+    var tip = document.createElement('div');
+    tip.style.cssText = 'margin:12px 0 0;display:none;';
+    tip.innerHTML = '<div style="height:8px;border-radius:99px;background:#e8f8f0;overflow:hidden">'
+      + '<i id="rs-bar" style="display:block;height:100%;width:0;background:linear-gradient(90deg,#00b578,#00a06b);transition:width .25s"></i></div>'
+      + '<p id="rs-txt" style="margin:8px 0 0;text-align:center;font-size:12px;color:#00855a"></p>';
+    if (sub && sub.parentNode) sub.parentNode.insertBefore(tip, sub.nextSibling);
+
+    function setState(text, pct) {
+      tip.style.display = 'block';
+      var bar = document.getElementById('rs-bar');
+      var t = document.getElementById('rs-txt');
+      if (bar && pct != null) bar.style.width = Math.max(0, Math.min(100, pct)) + '%';
+      if (t) t.textContent = text;
+    }
+
+    if (hasNative) {
+      // 新壳：交给壳里的内置下载（不走系统下载器，不会跳浏览器）
+      btn.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var href = btn.getAttribute('href') || 'rongshu-gamestore.apk';
+        var abs = href;
+        try { abs = new URL(href, location.href).href; } catch (e) { /* 保持原样 */ }
+        setState('正在交给 App 下载…', 3);
+        var id = '';
+        try { id = native.downloadUrl(abs, 'rongshu-gamestore.apk', 'application/vnd.android.package-archive'); } catch (e) { id = ''; }
+        if (id) {
+          setState('正在下载…下完会自动弹出安装界面，按提示点「安装」即可', 8);
+        } else {
+          setState('App 内的下载没起来，长按下面的按钮复制地址，用浏览器打开下载', 0);
+        }
+      });
+    } else {
+      // 老壳（1.0.12 及以前）：没有可靠的原生通道，直接把话说清楚，别让用户以为在 App 里能装
+      if (sub) sub.textContent = '当前 App 版本较旧，点下载会跳到浏览器完成，下载完点开安装包即可';
+    }
+  })();
+</script>
+</body>
+</html>

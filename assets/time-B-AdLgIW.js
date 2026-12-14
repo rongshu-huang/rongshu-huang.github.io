@@ -1,0 +1,1 @@
+function f(r){const e=new Date(r).getTime();if(!e)return"";const t=Date.now()-e;return t<60*1e3?"刚刚":t<3600*1e3?`${Math.floor(t/6e4)} 分钟前`:t<86400*1e3?`${Math.floor(t/36e5)} 小时前`:t<30*86400*1e3?`${Math.floor(t/86400/1e3)} 天前`:String(r).slice(0,10).replace(/-/g,".")}export{f};

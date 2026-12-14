@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>登录通道自检 · 榕树游戏库</title>
+<style>
+  :root{--g:#0d7a52;--g2:#12a06a;--r:#c0392b;--bg:#f6f7f5;--ink:#15201b;--mute:#7c8a83;--line:#e3e8e4}
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--ink);min-height:100vh;padding:22px 16px 60px;background-image:radial-gradient(circle at 10% 0,rgba(18,160,106,.12),transparent 45%)}
+  .wrap{max-width:560px;margin:0 auto}
+  .hd{display:flex;align-items:center;gap:11px;margin-bottom:20px}
+  .logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,var(--g2),var(--g));display:grid;place-items:center;color:#fff;font-weight:800;font-size:16px;flex:none;box-shadow:0 5px 14px rgba(13,122,82,.25)}
+  h1{font-size:18px;font-weight:700;letter-spacing:-.3px}
+  .sub{font-size:12px;color:var(--mute);margin-top:2px}
+  .card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:22px 20px;box-shadow:0 2px 10px rgba(21,32,27,.045);margin-bottom:14px;text-align:center}
+  .icon{width:64px;height:64px;border-radius:50%;display:grid;place-items:center;font-size:32px;font-weight:700;margin:0 auto 14px;color:#fff}
+  .icon.loading{background:#b9c4be;animation:pulse 1.2s infinite}
+  .icon.ok{background:linear-gradient(145deg,#16b678,#0a6b47);box-shadow:0 6px 18px rgba(13,122,82,.25)}
+  .icon.bad{background:linear-gradient(145deg,#e05b4b,#a52a1c);box-shadow:0 6px 18px rgba(192,57,43,.22)}
+  @keyframes pulse{50%{opacity:.55}}
+  h2{font-size:19px;font-weight:700;margin-bottom:8px}
+  .desc{font-size:13.5px;color:#4a5650;line-height:1.7}
+  .meta{font-size:11.5px;color:var(--mute);margin-top:12px}
+  button{font-family:inherit;font-size:14px;font-weight:600;border:none;border-radius:12px;padding:12px 22px;cursor:pointer;background:#fff;color:#3d4a43;border:1px solid var(--line);margin-top:16px;box-shadow:0 2px 8px rgba(21,32,27,.05)}
+  button:active{transform:scale(.97)}
+  .help{background:#fff;border:1px solid var(--line);border-radius:16px;padding:16px 18px;box-shadow:0 2px 10px rgba(21,32,27,.045)}
+  .help h3{font-size:13.5px;font-weight:700;margin-bottom:10px;color:#3d4a43}
+  .help p{font-size:12.5px;color:#5a6760;line-height:1.8;margin:6px 0}
+  .help code{background:#eef3f0;padding:1px 5px;border-radius:4px;font-size:11.5px;color:var(--g)}
+  .warn{color:var(--r);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hd">
+    <div class="logo">榕</div>
+    <div><h1>登录通道自检</h1><div class="sub">登录不上、注册提示已注册，先看这里</div></div>
+  </div>
+
+  <div class="card">
+    <div class="icon loading" id="icon">…</div>
+    <h2 id="title">正在检查</h2>
+    <div class="desc" id="desc">正在向服务器问一句「登录通道还通吗」</div>
+    <div class="meta" id="meta"></div>
+    <button id="again" style="display:none" onclick="run()">重新检测</button>
+  </div>
+
+  <div class="help">
+    <h3>结果怎么看</h3>
+    <p><b>绿色</b>：通道是好的。如果这时还登不上，那就是账号或密码本身的问题，跟平台无关 —— 密码忘了可以找我处理。</p>
+    <p><b>红色</b>：平台那边又把登录通道堵了（<span class="warn">不用重装 App</span>，也别反复试密码）。把这一页截图发我，我改服务器就好。</p>
+    <p>这个检查用一个不存在的假账号试登录：能收到「账号或密码不对」就说明请求真的走到了密码校验那一步，通道是通的。</p>
+  </div>
+</div>
+
+<script>
+function withShare(url) {
+  var m = new URLSearchParams(location.search).get('sharecode');
+  return m ? url + (url.indexOf('?') >= 0 ? '&' : '?') + 'sharecode=' + encodeURIComponent(m) : url;
+}
+function show(kind, title, desc, meta) {
+  var i = document.getElementById('icon');
+  i.className = 'icon ' + kind;
+  i.textContent = kind === 'ok' ? '✓' : kind === 'bad' ? '!' : '…';
+  document.getElementById('title').textContent = title;
+  document.getElementById('desc').textContent = desc;
+  document.getElementById('meta').textContent = meta || '';
+  document.getElementById('again').style.display = kind === 'loading' ? 'none' : 'inline-block';
+}
+function run() {
+  show('loading', '正在检查', '正在向服务器问一句「登录通道还通吗」', '');
+  fetch(withShare('/api/health-auth'), { cache: 'no-store' })
+    .then(function (r) { return r.json().catch(function () { return {}; }); })
+    .then(function (d) {
+      if (d.ok) {
+        show('ok', '登录通道正常',
+          '服务器能正常校验账号密码。如果这时候还登不上，请检查邮箱和密码是否输对（3276184735 这个号的邮箱是 3276184735@example.com）。',
+          '检查结果：' + (d.status || '') + ' ' + (d.type || '') + ' · ' + (d.checkedAt || '').replace('T', ' ').slice(0, 19));
+      } else {
+        show('bad', '登录通道被平台挡住了',
+          d.verdict || '服务器连不上账号服务。这一页截图发我，不用重装 App，也不用反复试密码。',
+          '检查结果：' + (d.status || '') + ' ' + (d.type || '') + ' · ' + (d.checkedAt || '').replace('T', ' ').slice(0, 19));
+      }
+    })
+    .catch(function (e) {
+      show('bad', '连不上检查服务', '当前网络到本站不通，先刷新页面试试；换网络后还不行再找我。', String(e && e.message || e));
+    });
+}
+run();
+</script>
+</body>
+</html>
