@@ -1,14 +1,14 @@
 {
   "_note": "版本公告。前端把这份内容打包进 JS（零网络请求，静态托管也能看到）；自建 Node 服务端 /api/app-update 也读这份。",
   "ok": true,
-  "versionCode": 144,
-  "versionName": "1.0.144",
-  "title": "1.0.144：站点改挂 GitHub",
+  "versionCode": 143,
+  "versionName": "1.0.143",
+  "title": "1.0.143：分片包改原生下载、图标内嵌",
   "notes": [
-    "首页改为从 GitHub 读取，不再依赖 weavefox",
-    "页面与图标仍从安装包里读，打开照样秒开",
-    "GitHub 连不上时自动退回包内页面，不会白屏",
-    "下载照旧走原生分段下载，速度不变"
+    "大包（分片）改成本机原生下载，不再爆内存",
+    "7 款图标改成内嵌，断网也能显示",
+    "七条包的地址修好，点下载能直接下",
+    "新增：进度条、断点续传、失败自动回退"
   ],
   "apkUrl": "/dl/rongshu-gamestore.apk",
   "force": false,
